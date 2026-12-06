@@ -14,6 +14,32 @@
     content="Собственный софт для автомонтажа и дистрибуции в Instagram Reels и YouTube Shorts. 0 ₽ предоплаты — вы платите только за результат."
   />
   <meta property="og:type" content="website" />
+  <link rel="alternate" hreflang="ru" href="https://viral-agency.online/" />
+  <link rel="alternate" hreflang="en" href="https://viral-agency.online/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://viral-agency.online/en/" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('va_lang');
+        if (saved === 'ru') return;
+        if (saved === 'en') {
+          window.location.replace('en/' + window.location.hash);
+          return;
+        }
+        var langs = navigator.languages && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || 'ru'];
+        var primary = String(langs[0] || 'ru').toLowerCase();
+        var cis = ['ru', 'be', 'kk', 'uk'];
+        var isCis = cis.some(function (code) {
+          return primary === code || primary.indexOf(code + '-') === 0;
+        });
+        if (!isCis) {
+          window.location.replace('en/' + window.location.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -41,6 +67,11 @@
       </nav>
 
       <div class="header__actions">
+        <div class="lang-switch" aria-label="Выбор языка">
+          <span class="lang-switch__item is-active" aria-current="true">RU</span>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <a href="en/" class="lang-switch__item" data-set-lang="en">EN</a>
+        </div>
         <a
           href="https://t.me/the_soller"
           target="_blank"
@@ -74,6 +105,11 @@
         <a href="#terms" class="mobile-menu__link">Условия</a>
         <a href="#founder" class="mobile-menu__link">Основатель</a>
         <div class="mobile-menu__cta">
+          <div class="lang-switch lang-switch--mobile" aria-label="Выбор языка">
+            <span class="lang-switch__item is-active" aria-current="true">RU</span>
+            <span class="lang-switch__sep" aria-hidden="true">/</span>
+            <a href="en/" class="lang-switch__item" data-set-lang="en">EN</a>
+          </div>
           <a
             href="https://t.me/the_soller"
             target="_blank"

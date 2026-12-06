@@ -1,6 +1,22 @@
 (() => {
   'use strict';
 
+  const isEn = document.documentElement.lang === 'en';
+
+  // --------------------------------------------------------------------------
+  // Persist manual language switch
+  // --------------------------------------------------------------------------
+  document.querySelectorAll('[data-set-lang]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const lang = el.getAttribute('data-set-lang');
+      if (lang) {
+        try {
+          localStorage.setItem('va_lang', lang);
+        } catch {}
+      }
+    });
+  });
+
   // --------------------------------------------------------------------------
   // Mobile menu
   // --------------------------------------------------------------------------
@@ -60,9 +76,11 @@
   const dotsGroup = document.getElementById('chart-dots');
   const peakLabel = document.getElementById('chart-peak-label');
 
-  const formatNum = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  const formatNum = (n) =>
+    n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, isEn ? ',' : '\u00A0');
 
   const pluralEpisodes = (n) => {
+    if (isEn) return n === 1 ? '1 episode' : `${n} episodes`;
     if (n === 1) return '1 выпуск';
     if (n >= 2 && n <= 4) return `${n} выпуска`;
     return `${n} выпусков`;
@@ -84,7 +102,9 @@
     if (viralPostsEl) viralPostsEl.textContent = formatNum(viralPostsMonth);
     if (scaleRatioEl) {
       const ratio = Math.round(viralPostsMonth / classicMonth);
-      scaleRatioEl.textContent = `×${ratio} публикаций на 2 площадках`;
+      scaleRatioEl.textContent = isEn
+        ? `×${ratio} posts across 2 platforms`
+        : `×${ratio} публикаций на 2 площадках`;
     }
 
     if (!areaViral || !lineViral || !lineClassic || !dotsGroup) return;
@@ -137,7 +157,9 @@
     if (peakLabel) {
       const lastPt = viralPoints[viralPoints.length - 1];
       peakLabel.setAttribute('y', Math.max(18, lastPt[1] - 14).toFixed(1));
-      peakLabel.textContent = `${formatNum(totalSixMonths)}+ публ. за 6 мес`;
+      peakLabel.textContent = isEn
+        ? `${formatNum(totalSixMonths)}+ posts / 6 mo`
+        : `${formatNum(totalSixMonths)}+ публ. за 6 мес`;
     }
 
     // Render crisp square markers on viral points
@@ -208,13 +230,19 @@
       try {
         await navigator.clipboard.writeText(text);
         if (copyToast) {
-          copyToast.textContent = `Номер ${text} скопирован`;
+          copyToast.textContent = isEn
+            ? `Copied: ${text}`
+            : `Номер ${text} скопирован`;
           setTimeout(() => {
             copyToast.textContent = '';
           }, 2600);
         }
       } catch {
-        window.location.href = `tel:${text.replace(/[^+\d]/g, '')}`;
+        if (text.includes('@')) {
+          window.location.href = `mailto:${text}`;
+        } else {
+          window.location.href = `tel:${text.replace(/[^+\d]/g, '')}`;
+        }
       }
     });
   });
